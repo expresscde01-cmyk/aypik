@@ -36,16 +36,158 @@ const VALUE_ICONS = {
   'vecu-commun': Sparkles,
 } as const;
 
-const HERO_SPARKS = [
-  { x: '0px', y: '-74px', color: '#E8395F' },
-  { x: '52px', y: '-52px', color: '#FFFFFF' },
-  { x: '76px', y: '0px', color: '#FFB3C1' },
-  { x: '48px', y: '58px', color: '#E8395F' },
-  { x: '0px', y: '68px', color: '#FFFFFF' },
-  { x: '-50px', y: '56px', color: '#FFB3C1' },
-  { x: '-74px', y: '4px', color: '#E8395F' },
-  { x: '-46px', y: '-62px', color: '#FFFFFF' },
-] as const;
+const FIREWORK_LAUNCH = ['#FFE56A', '#FFFFFF', '#FFF6C8'] as const;
+const FIREWORK_BLOOM = ['#FFFFFF', '#FFE56A', '#FF4D8D', '#FF8A3D', '#E8395F', '#C084FC'] as const;
+const FIREWORK_SECOND = ['#FF2E7E', '#FFB703', '#FF5C33', '#FFFFFF', '#B388FF', '#FFE56A'] as const;
+
+type FireworkBit = {
+  x: string;
+  y: string;
+  color: string;
+  delay: string;
+  kind: 'streak' | 'star' | 'glint';
+  angle: string;
+  length: string;
+  star: string;
+  width: string;
+  dur: string;
+};
+
+function fireworkJitter(seed: number) {
+  const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+/** Trois salves : départ doré, grand bouquet, seconde salve plus loin. */
+function buildHeartFirework() {
+  const sparks: FireworkBit[] = [];
+  let seed = 1;
+  const place = (
+    theta: number,
+    dist: number,
+    color: string,
+    delay: number,
+    kind: FireworkBit['kind'],
+    length: number,
+    star: number,
+    width: number,
+    dur: number,
+  ) => {
+    sparks.push({
+      x: `${Math.round(Math.cos(theta) * dist)}px`,
+      y: `${Math.round(Math.sin(theta) * dist)}px`,
+      color,
+      delay: `${delay.toFixed(2)}s`,
+      kind,
+      angle: `${(theta * 180) / Math.PI - 90}deg`,
+      length: `${length}px`,
+      star: `${star}px`,
+      width: `${width}px`,
+      dur: `${dur.toFixed(2)}s`,
+    });
+  };
+  const shell = (options: {
+    count: number;
+    turn: number;
+    near: number;
+    far: number;
+    delay: number;
+    colors: readonly string[];
+    length: number;
+    width: number;
+    dur: number;
+    stars: boolean;
+    starAt: number;
+    starSize: number;
+    glints: boolean;
+  }) => {
+    for (let i = 0; i < options.count; i += 1) {
+      seed += 1;
+      const wobble = fireworkJitter(seed) - 0.5;
+      const theta =
+        ((i + options.turn) / options.count) * Math.PI * 2 -
+        Math.PI / 2 +
+        wobble * 0.22;
+      const reach = i % 3 === 0 ? options.far : options.near + (options.far - options.near) * (0.55 + fireworkJitter(seed + 4) * 0.35);
+      const color = options.colors[i % options.colors.length];
+      place(theta, reach, color, options.delay + (i % 4) * 0.015, 'streak', options.length, options.starSize, options.width, options.dur);
+      if (!options.stars) continue;
+      const tip = reach + options.length * 0.35;
+      place(theta, tip, i % 2 === 0 ? color : '#FFFFFF', options.starAt, 'star', options.length, options.starSize, options.width, 0.7);
+      if (!options.glints) continue;
+      const tipX = Math.cos(theta) * tip;
+      const tipY = Math.sin(theta) * tip;
+      const nx = -Math.sin(theta);
+      const ny = Math.cos(theta);
+      const side = 10 + fireworkJitter(seed + 9) * 8;
+      const glint = (x: number, y: number, glintColor: string, delay: number) => {
+        sparks.push({
+          x: `${Math.round(x)}px`,
+          y: `${Math.round(y)}px`,
+          color: glintColor,
+          delay: `${delay.toFixed(2)}s`,
+          kind: 'glint',
+          angle: '0deg',
+          length: '8px',
+          star: '3px',
+          width: '2.5px',
+          dur: '0.4s',
+        });
+      };
+      glint(tipX + nx * side, tipY + ny * side, '#FFFFFF', options.starAt + 0.08);
+      glint(tipX - nx * side * 0.65, tipY - ny * side * 0.65, '#FFE56A', options.starAt + 0.12);
+    }
+  };
+
+  shell({
+    count: 14,
+    turn: 0.4,
+    near: 68,
+    far: 96,
+    delay: 0,
+    colors: FIREWORK_LAUNCH,
+    length: 18,
+    width: 1.5,
+    dur: 0.55,
+    stars: false,
+    starAt: 0,
+    starSize: 7,
+    glints: false,
+  });
+  shell({
+    count: 22,
+    turn: 0,
+    near: 132,
+    far: 188,
+    delay: 0.06,
+    colors: FIREWORK_BLOOM,
+    length: 34,
+    width: 2,
+    dur: 0.88,
+    stars: true,
+    starAt: 0.4,
+    starSize: 12,
+    glints: true,
+  });
+  shell({
+    count: 16,
+    turn: 0.5,
+    near: 176,
+    far: 236,
+    delay: 0.28,
+    colors: FIREWORK_SECOND,
+    length: 28,
+    width: 2,
+    dur: 0.96,
+    stars: true,
+    starAt: 0.62,
+    starSize: 14,
+    glints: true,
+  });
+  return sparks;
+}
+
+const HERO_SPARKS = buildHeartFirework();
 
 const HERO_HEART_WEBP = '/aypik-coeur-hero.webp?v=6';
 const HERO_HEART_PNG = '/aypik-coeur-hero.png?v=6';
@@ -104,14 +246,20 @@ function HeroHeart() {
             <span className="hero-heart-badge-line hero-heart-badge-line--nowrap">{line2}</span>
           </p>
           <span className="hero-heart-visual">
-            {HERO_SPARKS.map((spark) => (
+            {HERO_SPARKS.map((spark, index) => (
               <span
-                key={`${spark.x}${spark.y}`}
-                className="hero-heart-spark"
+                key={`${spark.kind}-${index}`}
+                className={`hero-heart-spark hero-heart-spark--${spark.kind}`}
                 style={{
                   ['--x' as string]: spark.x,
                   ['--y' as string]: spark.y,
                   ['--spark' as string]: spark.color,
+                  ['--delay' as string]: spark.delay,
+                  ['--angle' as string]: spark.angle,
+                  ['--length' as string]: spark.length,
+                  ['--star' as string]: spark.star,
+                  ['--width' as string]: spark.width,
+                  ['--dur' as string]: spark.dur,
                 }}
               />
             ))}
