@@ -1715,6 +1715,7 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   box-shadow: none;
   transform: translate(-50%, -50%) scale(0.1);
   opacity: 0;
+  will-change: transform, opacity;
   transition:
     transform 0.8s cubic-bezier(0.34, 1.45, 0.64, 1),
     opacity 0.8s cubic-bezier(0.34, 1.45, 0.64, 1);
@@ -1741,6 +1742,7 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   transform: translateY(-50%);
   pointer-events: none;
   opacity: 0;
+  will-change: transform, opacity;
   background: radial-gradient(
     closest-side,
     rgba(255, 252, 245, 0.98) 0%,
@@ -1784,35 +1786,21 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   top: -0.38em;
   bottom: -0.34em;
   background: url(/aypik-stabilo.svg?v=3) center / 100% 100% no-repeat;
-  filter: saturate(1.25) contrast(1.05);
   transform: rotate(-1.5deg);
   z-index: -1;
   pointer-events: none;
   opacity: 1;
 }
 
-.hl::after {
-  content: "";
+.hl-sheen {
   position: absolute;
   z-index: -1;
   left: -0.25em;
   right: -0.05em;
   top: -0.38em;
   bottom: -0.34em;
+  overflow: hidden;
   pointer-events: none;
-  background-image: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.2) 32%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(255, 255, 255, 0.2) 68%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  background-repeat: no-repeat;
-  background-size: 88% 100%;
-  background-position: -80% 0;
-  opacity: 0;
-  mix-blend-mode: overlay;
   transform: rotate(-1.5deg);
   -webkit-mask-image: url(/aypik-stabilo.svg?v=3);
   mask-image: url(/aypik-stabilo.svg?v=3);
@@ -1824,7 +1812,27 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   mask-size: 100% 100%;
 }
 
-.hero-heart.is-open .hl::after {
+.hl-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.22) 38%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(255, 255, 255, 0.22) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  transform: translate3d(-170%, 0, 0);
+  will-change: transform, opacity;
+}
+
+.hero-heart.is-open .hl-sheen::before {
   animation:
     hero-hl-sheen-move 6s ease-in-out 0.55s infinite,
     hero-headline-ray-fade 6s linear 0.55s infinite;
@@ -1833,11 +1841,11 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
 @keyframes hero-hl-sheen-move {
   0%,
   8% {
-    background-position: -80% 0;
+    transform: translate3d(-170%, 0, 0);
   }
   34%,
   100% {
-    background-position: 140% 0;
+    transform: translate3d(280%, 0, 0);
   }
 }
 
@@ -1849,121 +1857,26 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   margin: 0 auto;
 }
 
-.hero-heart-spark,
-.hero-heart-half,
-.hero-heart-whole {
+.hero-heart-firework {
   position: absolute;
-  pointer-events: none;
-}
-
-.hero-heart-spark {
   z-index: 3;
   left: 50%;
   top: 50%;
-  opacity: 0;
+  width: 560px;
+  height: 560px;
   transform: translate(-50%, -50%);
-}
-
-.hero-heart-spark--streak {
-  width: var(--width, 2px);
-  height: var(--length, 16px);
-  border-radius: 999px;
-  background: linear-gradient(
-    to bottom,
-    rgb(from var(--spark) r g b / 0%) 0%,
-    var(--spark) 38%,
-    #fff 62%,
-    var(--spark) 78%,
-    rgb(from var(--spark) r g b / 0%) 100%
-  );
-}
-
-.hero-heart-spark--star {
-  width: var(--star, 8px);
-  height: var(--star, 8px);
-  background: var(--spark);
-  clip-path: polygon(
-    50% 0%,
-    58% 38%,
-    100% 50%,
-    58% 62%,
-    50% 100%,
-    42% 62%,
-    0% 50%,
-    42% 38%
-  );
-}
-
-.hero-heart-spark--glint {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--spark);
-}
-
-.hero-heart.is-open .hero-heart-spark--streak {
-  animation: hero-heart-streak var(--dur, 0.9s) cubic-bezier(0.14, 0.82, 0.2, 1) var(--delay, 0s) forwards;
-}
-
-.hero-heart.is-open .hero-heart-spark--star {
-  animation: hero-heart-star var(--dur, 0.7s) ease-out var(--delay, 0s) forwards;
-}
-
-.hero-heart.is-open .hero-heart-spark--glint {
-  animation: hero-heart-glint var(--dur, 0.42s) ease-out var(--delay, 0s) forwards;
-}
-
-@keyframes hero-heart-streak {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--angle)) scaleY(0.35);
-  }
-  18% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--angle)) scaleY(1);
-  }
-}
-
-@keyframes hero-heart-star {
-  0% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.15) rotate(0deg);
-  }
-  38% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(18deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.25) rotate(40deg);
-  }
-}
-
-@keyframes hero-heart-glint {
-  0% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.2);
-  }
-  30% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.4);
-  }
+  pointer-events: none;
 }
 
 .hero-heart-half,
 .hero-heart-whole {
+  position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   margin: 0;
+  pointer-events: none;
 }
 
 .hero-heart-half img,
@@ -1980,6 +1893,7 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   z-index: 1;
   transform-origin: center bottom;
   filter: drop-shadow(0 4px 8px rgba(27, 31, 59, 0.12));
+  will-change: transform;
   transition: transform 0.8s cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 
@@ -2114,9 +2028,8 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
     transition: none;
   }
 
-  .hero-heart-spark {
-    animation: none !important;
-    opacity: 0 !important;
+  .hero-heart-firework {
+    display: none;
   }
 
   .hero-heart.is-open .hero-heart-badge {
@@ -2126,7 +2039,7 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   }
 
   .hero-heart.is-open .hero-heart-badge-ray,
-  .hero-heart.is-open .hl::after {
+  .hero-heart.is-open .hl-sheen::before {
     animation: none;
     opacity: 0;
   }

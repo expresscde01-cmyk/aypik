@@ -41,16 +41,14 @@ const FIREWORK_BLOOM = ['#FFFFFF', '#FFE56A', '#FF4D8D', '#FF8A3D', '#E8395F', '
 const FIREWORK_SECOND = ['#FF2E7E', '#FFB703', '#FF5C33', '#FFFFFF', '#B388FF', '#FFE56A'] as const;
 
 type FireworkBit = {
-  x: string;
-  y: string;
+  x: number;
+  y: number;
   color: string;
-  delay: string;
+  delay: number;
+  dur: number;
   kind: 'streak' | 'star' | 'glint';
-  angle: string;
-  length: string;
-  star: string;
-  width: string;
-  dur: string;
+  length: number;
+  size: number;
 };
 
 function fireworkJitter(seed: number) {
@@ -58,7 +56,7 @@ function fireworkJitter(seed: number) {
   return n - Math.floor(n);
 }
 
-/** Trois salves : départ doré, grand bouquet, seconde salve plus loin. */
+/** Trois salves, dessinées ensuite sur un seul canvas. */
 function buildHeartFirework() {
   const sparks: FireworkBit[] = [];
   let seed = 1;
@@ -69,21 +67,18 @@ function buildHeartFirework() {
     delay: number,
     kind: FireworkBit['kind'],
     length: number,
-    star: number,
-    width: number,
+    size: number,
     dur: number,
   ) => {
     sparks.push({
-      x: `${Math.round(Math.cos(theta) * dist)}px`,
-      y: `${Math.round(Math.sin(theta) * dist)}px`,
+      x: Math.cos(theta) * dist,
+      y: Math.sin(theta) * dist,
       color,
-      delay: `${delay.toFixed(2)}s`,
+      delay,
+      dur,
       kind,
-      angle: `${(theta * 180) / Math.PI - 90}deg`,
-      length: `${length}px`,
-      star: `${star}px`,
-      width: `${width}px`,
-      dur: `${dur.toFixed(2)}s`,
+      length,
+      size,
     });
   };
   const shell = (options: {
@@ -108,34 +103,19 @@ function buildHeartFirework() {
         ((i + options.turn) / options.count) * Math.PI * 2 -
         Math.PI / 2 +
         wobble * 0.22;
-      const reach = i % 3 === 0 ? options.far : options.near + (options.far - options.near) * (0.55 + fireworkJitter(seed + 4) * 0.35);
+      const reach =
+        i % 3 === 0
+          ? options.far
+          : options.near + (options.far - options.near) * (0.55 + fireworkJitter(seed + 4) * 0.35);
       const color = options.colors[i % options.colors.length];
-      place(theta, reach, color, options.delay + (i % 4) * 0.015, 'streak', options.length, options.starSize, options.width, options.dur);
+      place(theta, reach, color, options.delay + (i % 4) * 0.015, 'streak', options.length, options.width, options.dur);
       if (!options.stars) continue;
       const tip = reach + options.length * 0.35;
-      place(theta, tip, i % 2 === 0 ? color : '#FFFFFF', options.starAt, 'star', options.length, options.starSize, options.width, 0.7);
+      place(theta, tip, i % 2 === 0 ? color : '#FFFFFF', options.starAt, 'star', options.length, options.starSize, 0.7);
       if (!options.glints) continue;
-      const tipX = Math.cos(theta) * tip;
-      const tipY = Math.sin(theta) * tip;
-      const nx = -Math.sin(theta);
-      const ny = Math.cos(theta);
       const side = 10 + fireworkJitter(seed + 9) * 8;
-      const glint = (x: number, y: number, glintColor: string, delay: number) => {
-        sparks.push({
-          x: `${Math.round(x)}px`,
-          y: `${Math.round(y)}px`,
-          color: glintColor,
-          delay: `${delay.toFixed(2)}s`,
-          kind: 'glint',
-          angle: '0deg',
-          length: '8px',
-          star: '3px',
-          width: '2.5px',
-          dur: '0.4s',
-        });
-      };
-      glint(tipX + nx * side, tipY + ny * side, '#FFFFFF', options.starAt + 0.08);
-      glint(tipX - nx * side * 0.65, tipY - ny * side * 0.65, '#FFE56A', options.starAt + 0.12);
+      place(theta + 0.18, tip, '#FFFFFF', options.starAt + 0.08, 'glint', 8, side > 14 ? 2.4 : 2, 0.4);
+      place(theta - 0.16, tip + side * 0.35, '#FFE56A', options.starAt + 0.12, 'glint', 8, 2, 0.38);
     }
   };
 
@@ -147,7 +127,7 @@ function buildHeartFirework() {
     delay: 0,
     colors: FIREWORK_LAUNCH,
     length: 18,
-    width: 1.5,
+    width: 1.6,
     dur: 0.55,
     stars: false,
     starAt: 0,
@@ -166,7 +146,7 @@ function buildHeartFirework() {
     dur: 0.88,
     stars: true,
     starAt: 0.4,
-    starSize: 12,
+    starSize: 6,
     glints: true,
   });
   shell({
@@ -181,13 +161,115 @@ function buildHeartFirework() {
     dur: 0.96,
     stars: true,
     starAt: 0.62,
-    starSize: 14,
+    starSize: 7,
     glints: true,
   });
   return sparks;
 }
 
-const HERO_SPARKS = buildHeartFirework();
+const HERO_FIREWORK = buildHeartFirework();
+const FIREWORK_PX = 560;
+
+function drawFireworkStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i += 1) {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const arm = i % 2 === 0 ? radius : radius * 0.38;
+    const px = x + Math.cos(angle) * arm;
+    const py = y + Math.sin(angle) * arm;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Une seule surface : la salve s’arrête dès qu’elle est finie. */
+function HeartFirework({ play }: { play: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!play || reduce) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = FIREWORK_PX * dpr;
+    canvas.height = FIREWORK_PX * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const origin = FIREWORK_PX / 2;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const elapsed = (now - start) / 1000;
+      ctx.clearRect(0, 0, FIREWORK_PX, FIREWORK_PX);
+      let alive = false;
+      for (const bit of HERO_FIREWORK) {
+        const local = elapsed - bit.delay;
+        if (local < 0) {
+          alive = true;
+          continue;
+        }
+        if (local > bit.dur) continue;
+        alive = true;
+        const progress = local / bit.dur;
+        const travel = 1 - (1 - progress) ** 2;
+        const fade = progress < 0.16 ? progress / 0.16 : 1 - (progress - 0.16) / 0.84;
+        const alpha = Math.max(0, fade);
+        const dist = Math.hypot(bit.x, bit.y) || 1;
+        const ux = bit.x / dist;
+        const uy = bit.y / dist;
+        if (bit.kind === 'streak') {
+          const headX = origin + bit.x * travel;
+          const headY = origin + bit.y * travel;
+          const tailX = headX - ux * bit.length;
+          const tailY = headY - uy * bit.length;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = bit.color;
+          ctx.lineWidth = bit.size;
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(headX, headY);
+          ctx.stroke();
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1, bit.size * 0.45);
+          ctx.stroke();
+        } else if (bit.kind === 'star') {
+          const pop = progress < 0.38 ? progress / 0.38 : 1 - (progress - 0.38) / 0.62;
+          ctx.globalAlpha = Math.max(0, pop);
+          ctx.fillStyle = bit.color;
+          drawFireworkStar(ctx, origin + bit.x, origin + bit.y, bit.size * (0.45 + pop));
+        } else {
+          const pop = progress < 0.3 ? progress / 0.3 : 1 - (progress - 0.3) / 0.7;
+          ctx.globalAlpha = Math.max(0, pop);
+          ctx.fillStyle = bit.color;
+          ctx.beginPath();
+          ctx.arc(origin + bit.x, origin + bit.y, bit.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (alive && elapsed < 1.8) frame = requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, FIREWORK_PX, FIREWORK_PX);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [play]);
+
+  return <canvas ref={canvasRef} className="hero-heart-firework" aria-hidden="true" />;
+}
 
 const HERO_HEART_WEBP = '/aypik-coeur-hero.webp?v=6';
 const HERO_HEART_PNG = '/aypik-coeur-hero.png?v=6';
@@ -241,28 +323,15 @@ function HeroHeart() {
           <p className="hero-heart-badge">
             <span className="hero-heart-badge-ray" aria-hidden="true" />
             <span className="hero-heart-badge-line">
-              <span className="hl">{lineMark}</span><span className="hero-heart-badge-rest"> {lineRest}</span>
+              <span className="hl">
+              <span className="hl-sheen" aria-hidden="true" />
+              {lineMark}
+            </span><span className="hero-heart-badge-rest"> {lineRest}</span>
             </span>{' '}
             <span className="hero-heart-badge-line hero-heart-badge-line--nowrap">{line2}</span>
           </p>
           <span className="hero-heart-visual">
-            {HERO_SPARKS.map((spark, index) => (
-              <span
-                key={`${spark.kind}-${index}`}
-                className={`hero-heart-spark hero-heart-spark--${spark.kind}`}
-                style={{
-                  ['--x' as string]: spark.x,
-                  ['--y' as string]: spark.y,
-                  ['--spark' as string]: spark.color,
-                  ['--delay' as string]: spark.delay,
-                  ['--angle' as string]: spark.angle,
-                  ['--length' as string]: spark.length,
-                  ['--star' as string]: spark.star,
-                  ['--width' as string]: spark.width,
-                  ['--dur' as string]: spark.dur,
-                }}
-              />
-            ))}
+            <HeartFirework play={open} />
             <HeroHeartFrame className="hero-heart-half hero-heart-half--left" />
             <HeroHeartFrame className="hero-heart-half hero-heart-half--right" />
             <HeroHeartFrame className="hero-heart-whole" />
