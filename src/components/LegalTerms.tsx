@@ -98,13 +98,13 @@ export default function LegalTermsPage({ onClose }: { onClose: () => void }) {
           className="bg-white rounded-3xl border border-aypik-border shadow-xl shadow-aypik-navy/5 p-6 sm:p-8 space-y-8 text-sm text-gray-700 leading-relaxed"
         >
           <header className="space-y-2 border-b border-gray-100 pb-6">
-            <p className="inline-flex items-center gap-1.5 text-[10px]">
-              <BrandNameImg className="h-[14px]" />
-              <span className="text-xs font-light tracking-wide text-gray-600">
-                <span className="mr-1" aria-hidden>
+            <p className="legal-lockup">
+              <BrandNameImg className="legal-lockup-mark" />
+              <span className="legal-lockup-copy">
+                <span className="legal-lockup-dash" aria-hidden>
                   —
                 </span>
-                {BRAND_BASELINE}
+                <span className="legal-lockup-slogan">{BRAND_BASELINE}</span>
               </span>
             </p>
             <h2 className="text-xl font-bold text-gray-900 tracking-tight">

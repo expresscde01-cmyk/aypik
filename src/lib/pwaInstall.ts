@@ -113,14 +113,6 @@ export function pwaNativeButtonLabel(ua: string): string {
   return t('common.pwa.nativeDesktop');
 }
 
-export function pwaNativeWaitingLabel(): string {
-  return t('common.pwa.waiting');
-}
-
-export function pwaNativeWaitingHint(): string {
-  return t('common.pwa.waitingHint');
-}
-
 export function pwaInstallDescription(ua: string, maxTouchPoints = 0): string {
   if (/android/i.test(ua) || isIosDevice(ua, maxTouchPoints)) {
     return t('common.pwa.descMobile');
