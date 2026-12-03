@@ -118,8 +118,6 @@
       "descDesktop": "Ajoute Aypik à ton bureau pour y revenir en un clic, sans passer par le navigateur.",
       "nativeMobile": "Ajouter Aypik à l’écran d’accueil",
       "nativeDesktop": "Ajouter Aypik au bureau",
-      "waiting": "En attente du navigateur",
-      "waitingHint": "Il proposera l’installation quand il sera prêt — parfois après une ou deux visites, ou s’il a déjà affiché sa bannière.",
       "iosButton": "Comment l’ajouter à l’écran d’accueil",
       "iosStep1": "Appuie sur le bouton Partager (carré avec une flèche) en bas de Safari.",
       "iosStep2": "Choisis Sur l’écran d’accueil.",

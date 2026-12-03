@@ -4,8 +4,6 @@ import {
   pwaInstallDescription,
   pwaManualGuide,
   pwaNativeButtonLabel,
-  pwaNativeWaitingHint,
-  pwaNativeWaitingLabel,
 } from '@/lib/pwaInstall';
 import { usePwaInstall } from '@/lib/usePwaInstall';
 import { useTranslation } from 'react-i18next';
@@ -21,9 +19,7 @@ export default function PwaInstallCard() {
   const nativeLabel = pwaNativeButtonLabel(ua);
   const description = pwaInstallDescription(ua, touch);
 
-  if (kind === 'hidden') return null;
-
-  const pending = kind === 'pending';
+  if (kind === 'hidden' || kind === 'pending') return null;
 
   return (
     <div
@@ -55,29 +51,14 @@ export default function PwaInstallCard() {
           ) : null}
         </>
       ) : (
-        <>
-          {pending ? (
-            <>
-              <div
-                className="w-full py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-500 font-semibold flex items-center justify-center gap-2 cursor-default select-none"
-                aria-disabled="true"
-              >
-                <Download className="w-4 h-4" />
-                {pwaNativeWaitingLabel()}
-              </div>
-              <p className="mt-3 text-xs text-gray-500">{pwaNativeWaitingHint()}</p>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void promptInstall()}
-              className="w-full py-3 rounded-xl border border-aypik-border bg-white text-aypik-navy font-semibold hover:bg-aypik-banner-bg transition-colors flex items-center justify-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              {nativeLabel}
-            </button>
-          )}
-        </>
+        <button
+          type="button"
+          onClick={() => void promptInstall()}
+          className="w-full py-3 rounded-xl border border-aypik-border bg-white text-aypik-navy font-semibold hover:bg-aypik-banner-bg transition-colors flex items-center justify-center gap-2"
+        >
+          <Download className="w-4 h-4" />
+          {nativeLabel}
+        </button>
       )}
     </div>
   );

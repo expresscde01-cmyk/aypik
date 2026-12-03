@@ -118,8 +118,6 @@
       "descDesktop": "Añade Aypik a tu escritorio para volver con un clic, sin pasar por el navegador.",
       "nativeMobile": "Añadir Aypik a la pantalla de inicio",
       "nativeDesktop": "Añadir Aypik al escritorio",
-      "waiting": "Esperando al navegador",
-      "waitingHint": "Ofrecerá la instalación cuando esté listo — a veces tras una o dos visitas, o si ya ha mostrado su propio aviso.",
       "iosButton": "Cómo añadirlo a la pantalla de inicio",
       "iosStep1": "Toca el botón Compartir (cuadrado con una flecha) en la parte inferior de Safari.",
       "iosStep2": "Elige Añadir a pantalla de inicio.",

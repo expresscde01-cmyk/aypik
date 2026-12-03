@@ -9,8 +9,6 @@ import {
   pwaInstallDescription,
   pwaManualGuide,
   pwaNativeButtonLabel,
-  pwaNativeWaitingHint,
-  pwaNativeWaitingLabel,
   resolvePwaInstallKind,
 } from './pwaInstall.ts';
 
@@ -136,8 +134,6 @@ test('Chrome / Edge : bouton natif dès que beforeinstallprompt est là', () => 
     }),
     'pending'
   );
-  assert.equal(pwaNativeWaitingLabel(), 'En attente du navigateur');
-  assert.match(pwaNativeWaitingHint(), /bannière/);
 });
 
 test('Firefox Android : instructions menu Installer / Ajouter à l’écran d’accueil', () => {
