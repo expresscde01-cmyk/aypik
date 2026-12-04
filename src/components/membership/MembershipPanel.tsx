@@ -41,11 +41,14 @@ function FounderActiveBanner({
   onActivate,
   activating = false,
   exhausted = false,
+  statusKnown = true,
 }: {
   status: MembershipStatus;
   onActivate?: () => void;
   activating?: boolean;
   exhausted?: boolean;
+  /** Faux tant que le statut du compte n’est pas lu : pas de badge « Offre limitée » par défaut. */
+  statusKnown?: boolean;
 }) {
   const { t } = useTranslation();
   const showCta = !exhausted && Boolean(onActivate);
@@ -81,16 +84,26 @@ function FounderActiveBanner({
       <div className="founder-member-card-sky">
         <div className="founder-member-card-veil" aria-hidden />
         <div className="relative p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="founder-offer-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide">
-              <Gift className="w-3.5 h-3.5" />
-              {t('landing.founderBadge')}
-            </span>
-            {status.is_founder && (
-              <FounderBadge number={status.founder_number} />
-            )}
-            {status.has_premium && <PremiumBadge />}
-          </div>
+          {(statusKnown || status.is_founder || status.has_premium) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {statusKnown &&
+                (status.is_founder ? (
+                  <span className="founder-offer-badge founder-offer-badge--confirmed inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                    <Check className="w-3.5 h-3.5" />
+                    {t('membership.founderStatusConfirmed')}
+                  </span>
+                ) : (
+                  <span className="founder-offer-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide">
+                    <Gift className="w-3.5 h-3.5" />
+                    {t('landing.founderBadge')}
+                  </span>
+                ))}
+              {status.is_founder && (
+                <FounderBadge number={status.founder_number} />
+              )}
+              {status.has_premium && <PremiumBadge />}
+            </div>
+          )}
           {status.has_premium ? (
             <p className="founder-member-card-note text-xs font-medium leading-snug">
               {t('membership.founderPremiumMonths')}
@@ -254,6 +267,8 @@ export function MembershipPanel({
   signupGate = false,
   /** Offre à mettre en avant (renvoi depuis un élément grisé, section 3 ter) */
   highlightedOffer = null,
+  /** Faux pendant la lecture du statut : le badge d’offre n’est pas encore affiché. */
+  statusKnown = true,
 }: {
   status: MembershipStatus;
   onPurchaseBoost: () => Promise<string | null>;
@@ -263,6 +278,7 @@ export function MembershipPanel({
   claimingOffer?: boolean;
   signupGate?: boolean;
   highlightedOffer?: HighlightOffer | null;
+  statusKnown?: boolean;
 }) {
   const { t } = useTranslation();
   const [canceling, setCanceling] = useState(false);
@@ -404,6 +420,7 @@ export function MembershipPanel({
             status={status}
             onActivate={showFounderCta ? onClaimFounder : undefined}
             activating={claimingOffer}
+            statusKnown={statusKnown}
           />
         )}
 
@@ -442,6 +459,7 @@ export function MembershipPanel({
         <FounderActiveBanner
           status={status}
           activating={false}
+          statusKnown={statusKnown}
         />
       )}
 

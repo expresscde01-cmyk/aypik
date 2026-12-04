@@ -804,6 +804,7 @@
     "founderFullTitle": "Les 1 000 places sont attribuées.",
     "founderFullBody": "Ton compte est gratuit.",
     "founderPremiumMonths": "Premium : tes avantages Fondateur pendant 6 mois à compter de la création de ton profil.",
+    "founderStatusConfirmed": "Statut confirmé",
     "offerActivated": "Offre activée : {{offer}}. Tu peux maintenant compléter ton profil.",
     "founderEndingTitle": "Ta période Fondateur touche à sa fin",
     "afterMonthsTitle": "Après tes {{months}} mois offerts",

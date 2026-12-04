@@ -1165,6 +1165,7 @@ export default function ProfileSetup({
         <div className="mb-6">
           <MembershipPanel
             status={status}
+            statusKnown={!membershipLoading}
             onPurchaseBoost={purchaseBoost}
             onRefresh={refresh}
             signupGate={isSignup}
@@ -1601,7 +1602,8 @@ export default function ProfileSetup({
                 {interests.map((interest) => (
                   <span
                     key={interest}
-                    className="temperament-chip temperament-chip--on"
+                    className="temperament-chip interest-chip temperament-chip--on interest-chip--on"
+                    style={{ borderRadius: 9999, clipPath: 'inset(0 round 9999px)' }}
                   >
                     {displayInterest(interest)}
                     <button
@@ -1636,9 +1638,10 @@ export default function ProfileSetup({
                           type="button"
                           aria-pressed={selected}
                           onClick={() => toggleInterest(interest)}
-                          className={`temperament-chip ${
-                            selected ? 'temperament-chip--on' : ''
+                          className={`temperament-chip interest-chip ${
+                            selected ? 'temperament-chip--on interest-chip--on' : ''
                           }`}
+                          style={{ borderRadius: 9999, clipPath: 'inset(0 round 9999px)' }}
                         >
                           {displayInterest(interest)}
                         </button>

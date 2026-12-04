@@ -2,6 +2,7 @@ import { PROFILE_WRITE_RETURN } from '@/lib/profileSaveError';
 import { supabase } from '@/lib/supabase';
 import i18n from '@/i18n/config';
 import { currentLocale, syncDocumentMeta } from '@/i18n/documentMeta';
+import { ensureLocale } from '@/i18n/loadLocale';
 import type { AppLocale } from '@/i18n/locales';
 import { rewriteLocationToLocale } from '@/i18n/path';
 import { writeStoredLocale } from '@/i18n/storage';
@@ -24,6 +25,8 @@ export async function applyLocale(
   locale: AppLocale,
   opts?: { userId?: string | null; persistProfile?: boolean }
 ): Promise<void> {
+  const ready = await ensureLocale(locale);
+  if (!ready) return;
   if (currentLocale() !== locale) {
     await i18n.changeLanguage(locale);
   }
