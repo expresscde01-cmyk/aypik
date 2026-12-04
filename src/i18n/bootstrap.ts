@@ -1,5 +1,6 @@
 import i18n from '@/i18n/config';
 import { syncDocumentMeta } from '@/i18n/documentMeta';
+import { ensureLocale } from '@/i18n/loadLocale';
 import {
   DEFAULT_LOCALE,
   localeFromNavigator,
@@ -31,9 +32,11 @@ export function resolveBootLocale(): AppLocale {
   return DEFAULT_LOCALE;
 }
 
-export function bootstrapLocale(): AppLocale {
-  const locale = resolveBootLocale();
-  void i18n.changeLanguage(locale);
+export async function bootstrapLocale(): Promise<AppLocale> {
+  const wanted = resolveBootLocale();
+  const ready = await ensureLocale(wanted);
+  const locale = ready ? wanted : DEFAULT_LOCALE;
+  await i18n.changeLanguage(locale);
   writeStoredLocale(locale);
   rewriteLocationToLocale(locale);
   syncDocumentMeta(locale);

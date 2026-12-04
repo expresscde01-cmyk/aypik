@@ -5,7 +5,6 @@ import './index.css';
 import { capturePwaInstallPrompt } from '@/lib/pwaPromptBridge';
 import { bootstrapLocale } from '@/i18n/bootstrap';
 
-bootstrapLocale();
 capturePwaInstallPrompt();
 
 // DEV : expose `__testPaymentSubs()` dans la console navigateur
@@ -13,28 +12,30 @@ if (import.meta.env.DEV) {
   void import('@/lib/debugPaymentSubscriptions');
 }
 
-const rootEl = document.getElementById('root')!;
-createRoot(rootEl).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+void bootstrapLocale().then(() => {
+  const rootEl = document.getElementById('root')!;
+  createRoot(rootEl).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
 
-const bootShell = document.getElementById('aypik-boot-shell');
-if (bootShell) {
-  const hideBootShell = () => {
-    if (!rootEl.childNodes.length) return;
-    bootShell.remove();
-  };
-  hideBootShell();
-  if (bootShell.isConnected) {
-    const bootObs = new MutationObserver(() => {
-      hideBootShell();
-      if (!bootShell.isConnected) bootObs.disconnect();
-    });
-    bootObs.observe(rootEl, { childList: true });
+  const bootShell = document.getElementById('aypik-boot-shell');
+  if (bootShell) {
+    const hideBootShell = () => {
+      if (!rootEl.childNodes.length) return;
+      bootShell.remove();
+    };
+    hideBootShell();
+    if (bootShell.isConnected) {
+      const bootObs = new MutationObserver(() => {
+        hideBootShell();
+        if (!bootShell.isConnected) bootObs.disconnect();
+      });
+      bootObs.observe(rootEl, { childList: true });
+    }
   }
-}
+});
 
 // En prod, index.php charge la police après le premier affichage.
 if (import.meta.env.DEV) {

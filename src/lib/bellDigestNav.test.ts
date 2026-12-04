@@ -1278,6 +1278,7 @@ test('[règle produit] plusieurs personnes : chacune n’apparaît que dans une 
 
 test('relance : aucune mention de 1er mot dans FR / EN / ES', async () => {
   const { i18n } = await import('./../i18n/t.ts');
+  const { ensureLocale } = await import('./../i18n/loadLocale.ts');
   const forbidden = [
     '1er mot',
     'premier mot',
@@ -1289,6 +1290,7 @@ test('relance : aucune mention de 1er mot dans FR / EN / ES', async () => {
     'iniciar la conversación',
   ];
   for (const lng of ['fr', 'en', 'es'] as const) {
+    await ensureLocale(lng);
     await i18n.changeLanguage(lng);
     const copy = followUpNotificationCopy(['Suzanne']);
     const blob = `${copy.title} ${copy.body}`.toLowerCase();
@@ -1305,6 +1307,7 @@ test('relance : aucune mention de 1er mot dans FR / EN / ES', async () => {
 
 test('relance et attente : trois cas de prénoms, trois langues, variante stable', async () => {
   const { i18n } = await import('./../i18n/t.ts');
+  const { ensureLocale } = await import('./../i18n/loadLocale.ts');
   const followTitles = {
     fr: 'Relance possible',
     en: 'You can follow up',
@@ -1334,6 +1337,7 @@ test('relance et attente : trois cas de prénoms, trois langues, variante stable
   };
   const nameCases = [['Suzanne'], ['Suzanne', 'Samantha'], []] as const;
   for (const lng of ['fr', 'en', 'es'] as const) {
+    await ensureLocale(lng);
     await i18n.changeLanguage(lng);
     for (let i = 0; i < nameCases.length; i += 1) {
       const names = [...nameCases[i]];

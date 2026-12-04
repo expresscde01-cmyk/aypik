@@ -11,7 +11,7 @@ import FounderInviteBanner from '@/components/FounderInviteBanner';
 import AppTabHeader from '@/components/AppTabHeader';
 import UnreadBadge from '@/components/UnreadBadge';
 import { SiteFooter } from '@/components/LegalChrome';
-import ProfileSetup, { type Profile } from '@/components/ProfileSetup';
+import type { Profile } from '@/components/ProfileSetup';
 import TemperamentOnboarding from '@/components/TemperamentOnboarding';
 import LanguagesOnboarding from '@/components/LanguagesOnboarding';
 import AccountPausedScreen from '@/components/AccountPausedScreen';
@@ -53,6 +53,7 @@ import {
  */
 const DiscoveryPage = lazy(() => import('@/components/DiscoveryPage'));
 const MatchesPage = lazy(() => import('@/components/MatchesPage'));
+const ProfileSetup = lazy(() => import('@/components/ProfileSetup'));
 
 type Tab = 'home' | 'discover' | 'matches' | 'profile';
 
@@ -484,11 +485,19 @@ function AppShellView() {
 
   if (needsProfile) {
     return (
-      <ProfileSetup
-        onDone={async () => {
-          await reloadViewerProfile();
-        }}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <div className="w-10 h-10 rounded-full border-4 border-aypik-border border-t-aypik-navy animate-spin" />
+          </div>
+        }
+      >
+        <ProfileSetup
+          onDone={async () => {
+            await reloadViewerProfile();
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -821,18 +830,20 @@ function AppShellView() {
                 );
               }}
             />
-            <ProfileSetup
-              allowAccountDeletion
-              profileFocusKey={profileFocusKey}
-              onPhotoSaved={(url) => {
-                setProfile((prev) =>
-                  prev ? { ...prev, photo_url: url } : prev
-                );
-              }}
-              onDone={async () => {
-                await reloadViewerProfile({ silent: true });
-              }}
-            />
+            <Suspense fallback={<TabLoadingFallback />}>
+              <ProfileSetup
+                allowAccountDeletion
+                profileFocusKey={profileFocusKey}
+                onPhotoSaved={(url) => {
+                  setProfile((prev) =>
+                    prev ? { ...prev, photo_url: url } : prev
+                  );
+                }}
+                onDone={async () => {
+                  await reloadViewerProfile({ silent: true });
+                }}
+              />
+            </Suspense>
           </div>
         )}
       </main>
