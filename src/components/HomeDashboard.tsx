@@ -331,17 +331,18 @@ export default function HomeDashboard({
 
   const shareSite = useCallback(async () => {
     const url = `${window.location.origin}/`;
+    const message = t('discover.homeInviteShare', { url });
     const mobile = window.matchMedia('(max-width: 639px)').matches;
     if (mobile && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: 'Aypik', url });
+        await navigator.share({ title: 'Aypik', text: message });
         return;
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(message);
       setToast(t('discover.homeLinkCopied'));
       window.setTimeout(() => setToast(null), 2200);
     } catch {
