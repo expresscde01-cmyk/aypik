@@ -83,8 +83,9 @@ export function HeaderTaglineWidthProbe({
         className="invisible pointer-events-none inline-flex w-max flex-nowrap items-center gap-2"
       >
         <span className="h-[23px] w-[26px] shrink-0" />
-        <span className="inline-flex flex-nowrap items-baseline gap-1">
+        <span className="inline-flex flex-nowrap items-center">
           <BrandNameImg className="h-[20px]" />
+          <span className="brand-header-rule" aria-hidden />
           <span className="whitespace-nowrap text-xs font-light tracking-wide leading-none">
             {BRAND_BASELINE}
           </span>

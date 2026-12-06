@@ -164,6 +164,10 @@ export function BrandMark({
   );
 }
 
+function BrandBaselineRule() {
+  return <span className="brand-header-rule" aria-hidden />;
+}
+
 const HEADER_HEART_PNG = '/aypik-coeur-header.png?v=1';
 const HEADER_HEART_WEBP = '/aypik-coeur-header.webp?v=1';
 
@@ -230,8 +234,9 @@ export function BrandHeaderBrand({
         className={`inline-flex flex-nowrap items-center gap-2 min-w-0 max-w-full ${className}`}
       >
         <BrandMarkNav />
-        <span className="inline-flex flex-nowrap items-center gap-1 min-w-0 overflow-hidden">
+        <span className="inline-flex flex-nowrap items-center min-w-0 overflow-hidden">
           <BrandNameImg className="h-[16px] sm:h-[20px]" />
+          <BrandBaselineRule />
           <span className={longTagClass}>{baseline}</span>
         </span>
       </span>
@@ -248,10 +253,13 @@ export function BrandHeaderBrand({
         className={`inline-flex flex-nowrap items-center gap-2 min-w-0 max-w-full ${className}`}
       >
         <BrandMarkNav />
-        <span className="inline-flex flex-nowrap items-center gap-1 min-w-0 overflow-hidden">
+        <span className="inline-flex flex-nowrap items-center min-w-0 overflow-hidden">
           <BrandNameImg className="h-[16px] sm:h-[20px]" />
           {stacked === null && (
-            <span className={`hidden sm:inline ${longTagClass}`}>{baseline}</span>
+            <span className="hidden sm:inline-flex items-center min-w-0 overflow-hidden">
+              <BrandBaselineRule />
+              <span className={longTagClass}>{baseline}</span>
+            </span>
           )}
         </span>
       </span>
@@ -264,10 +272,13 @@ export function BrandHeaderBrand({
     >
       <span className="inline-flex flex-nowrap items-center gap-2 min-w-0">
         <BrandMarkNav />
-        <span className="inline-flex flex-nowrap items-center gap-1 min-w-0 overflow-hidden">
+        <span className="inline-flex flex-nowrap items-center min-w-0 overflow-hidden">
           <BrandNameImg className="h-[16px] sm:h-[20px]" />
           {stacked === null && (
-            <span className={`hidden sm:inline ${longTagClass}`}>{baseline}</span>
+            <span className="hidden sm:inline-flex items-center min-w-0 overflow-hidden">
+              <BrandBaselineRule />
+              <span className={longTagClass}>{baseline}</span>
+            </span>
           )}
         </span>
       </span>
@@ -332,8 +343,8 @@ export function BrandLockup({
         stacked === true
           ? 'flex-col gap-0.5'
           : stacked === false
-            ? 'flex-row items-baseline gap-1'
-            : 'flex-col gap-0.5 sm:min-w-max sm:flex-row sm:items-baseline sm:gap-1'
+            ? 'flex-row items-center'
+            : 'flex-col gap-0.5 sm:min-w-max sm:flex-row sm:items-center sm:gap-0'
       } ${className}`}
     >
       <BrandNameImg className="h-5 shrink-0 self-center sm:h-6" />
@@ -344,11 +355,14 @@ export function BrandLockup({
           {shortTag}
         </span>
       ) : stacked === false ? (
-        <span
-          className={`whitespace-nowrap text-xs font-light text-gray-400 tracking-wide leading-none overflow-hidden text-ellipsis ${BRAND_LOCKUP_NO_COPY_CLASS}`}
-        >
-          {baseline}
-        </span>
+        <>
+          <BrandBaselineRule />
+          <span
+            className={`min-w-0 whitespace-nowrap text-xs font-light text-gray-400 tracking-wide leading-none overflow-hidden text-ellipsis ${BRAND_LOCKUP_NO_COPY_CLASS}`}
+          >
+            {baseline}
+          </span>
+        </>
       ) : (
         <>
           {!hideTagline && (
@@ -358,10 +372,13 @@ export function BrandLockup({
               {shortTag}
             </span>
           )}
-          <span
-            className={`hidden sm:inline whitespace-nowrap text-xs font-light text-gray-400 tracking-wide leading-none overflow-hidden text-ellipsis ${BRAND_LOCKUP_NO_COPY_CLASS}`}
-          >
-            {baseline}
+          <span className="hidden sm:inline-flex items-center min-w-0">
+            <BrandBaselineRule />
+            <span
+              className={`min-w-0 whitespace-nowrap text-xs font-light text-gray-400 tracking-wide leading-none overflow-hidden text-ellipsis ${BRAND_LOCKUP_NO_COPY_CLASS}`}
+            >
+              {baseline}
+            </span>
           </span>
         </>
       )}
