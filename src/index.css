@@ -1242,6 +1242,16 @@ body:has(.app-bottom-nav--hidden) .profile-save-bar {
   -webkit-touch-callout: none;
 }
 
+/* Trait entre le nom AYPIK et la phrase longue, quand ils sont côte à côte. */
+.brand-header-rule {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 14px;
+  margin: 0 14px;
+  background: #d1d5db;
+}
+
 /* CGU — logo + tiret calés sur la première ligne du slogan, même s'il wrap. */
 .legal-lockup {
   display: flex;
