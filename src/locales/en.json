@@ -462,7 +462,7 @@
     "homeCompleteSubtitle": "{{percent}}% filled",
     "homeInviteTitle": "Invite a friend",
     "homeInviteSubtitle": "Share the link",
-    "homeInviteShare": "I joined Aypik, finally a platform designed for single people without children. The community grows every day — I thought of you 👉 {{url}}",
+    "homeInviteShare": "I joined Aypik! Finally a platform designed for single people without children. The community grows every day — I thought of you 👉 {{url}}",
     "homeLinkCopied": "Message copied",
     "suggestionsTitle": "Suggestions for you",
     "suggestionsSubtitle": "Near you · age · interests",
