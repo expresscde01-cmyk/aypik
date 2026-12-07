@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Eye,
   EyeOff,
+  Check,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import {
@@ -461,6 +462,7 @@ export default function AuthScreen({
               <Turnstile
                 ref={turnstileRef}
                 siteKey={TURNSTILE_SITE_KEY}
+                appearance="interaction-only"
                 onVerify={setCaptchaToken}
                 onExpire={resetCaptcha}
                 className="flex justify-center"
@@ -512,6 +514,13 @@ export default function AuthScreen({
                   )}
                 </div>
               </div>
+            )}
+
+            {TURNSTILE_SITE_KEY && captchaToken && (
+              <p className="flex items-center justify-center gap-1.5 text-sm text-emerald-700">
+                <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                {t('auth.captchaVerified')}
+              </p>
             )}
 
             <button
