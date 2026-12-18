@@ -2856,6 +2856,8 @@ button.group[data-matched='true'] {
   align-items: stretch;
   box-sizing: content-box;
   padding-left: 4px;
+  padding-right: 8px;
+  z-index: 1;
   background:
     linear-gradient(
       to right,
@@ -2864,7 +2866,8 @@ button.group[data-matched='true'] {
     )
     no-repeat left / 4px 100%;
   background-color: #ffffff;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .match-intro-legend-finish-flag > span {

@@ -62,6 +62,7 @@ import RefuseButton from '@/components/RefuseButton';
 import ArchiveButton from '@/components/ArchiveButton';
 import RestoreLinkButton from '@/components/RestoreLinkButton';
 import WaitButton from '@/components/WaitButton';
+import PortaledActionTooltip from '@/components/PortaledActionTooltip';
 import ProfileDetailModal from '@/components/ProfileDetailModal';
 import ProfilePhoto from '@/components/ProfilePhoto';
 import { OnlinePresenceDot } from '@/components/OnlinePresenceDot';
@@ -535,6 +536,66 @@ function BouquetIcon({
   );
 }
 
+/** Pastille au survol, et à l’appui là où le survol n’existe pas. */
+function GlossaryHoverLegend({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [canHover, setCanHover] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const apply = () => setCanHover(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+
+  const open = pinned || (canHover && hover);
+
+  useEffect(() => {
+    if (!pinned) return;
+    const onDoc = (event: PointerEvent) => {
+      const node = event.target;
+      if (node instanceof Node && anchorRef.current?.contains(node)) return;
+      setPinned(false);
+    };
+    document.addEventListener('pointerdown', onDoc, true);
+    return () => document.removeEventListener('pointerdown', onDoc, true);
+  }, [pinned]);
+
+  return (
+    <span
+      ref={anchorRef}
+      className={['cursor-pointer', className].filter(Boolean).join(' ')}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setPinned((value) => !value);
+      }}
+    >
+      {children}
+      <PortaledActionTooltip
+        open={open}
+        anchorRef={anchorRef}
+        tooltipClassName="border border-aypik-border bg-white/95 text-aypik-navy"
+      >
+        {label}
+      </PortaledActionTooltip>
+    </span>
+  );
+}
+
 function IntroLegendBracket({
   label,
   span,
@@ -602,13 +663,17 @@ function IntroLegendAvant() {
                 <Folder className="h-3 w-3" strokeWidth={2.4} />
               </span>
             </span>
-            <span className="match-intro-legend-actions-match">
+            <GlossaryHoverLegend
+              label={t('matches.legendMatch')}
+              className="match-intro-legend-actions-match"
+            >
+              <span className="sr-only">{t('matches.legendMatch')}</span>
               <span className="match-intro-legend-match-group">
                 <span className="match-intro-legend-icons match-intro-legend-match-icons">
                   <CrownIcon size="0.95rem" />
                 </span>
               </span>
-            </span>
+            </GlossaryHoverLegend>
           </span>
         </span>
       </IntroLegendBar>
@@ -653,15 +718,18 @@ function IntroLegendApres() {
           {t('matches.newCycle')}
         </span>
         <span className="match-intro-legend-seg match-intro-legend-seg--actions match-intro-legend-seg--bouquet">
-          <span className="sr-only">{t('matches.bouquetAria')}</span>
-          <span className="match-intro-legend-finish-flag" aria-hidden>
+          <span className="sr-only">{t('matches.legendEndOfJourney')}</span>
+          <GlossaryHoverLegend
+            label={t('matches.legendEndOfJourney')}
+            className="match-intro-legend-finish-flag"
+          >
             <span />
             <span />
             <span />
-          </span>
-          <span
+          </GlossaryHoverLegend>
+          <GlossaryHoverLegend
+            label={t('matches.legendEndOfJourney')}
             className="match-intro-legend-actions-match match-intro-legend-actions-match--solo"
-            aria-hidden
           >
             <span className="match-intro-legend-match-group">
               <span className="match-intro-legend-icons match-intro-legend-match-icons">
@@ -671,7 +739,7 @@ function IntroLegendApres() {
                 />
               </span>
             </span>
-          </span>
+          </GlossaryHoverLegend>
         </span>
       </IntroLegendBar>
     </div>
